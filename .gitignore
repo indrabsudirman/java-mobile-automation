@@ -1,0 +1,41 @@
+# Maven target folder
+/target/
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse files
+.project
+.classpath
+.settings/
+
+# MacOS files
+.DS_Store
+
+# Logs
+*.log
+
+# Reports & generated files
+*.html
+*.json
+*.xml
+cucumber-reports/
+surefire-reports/
+
+# Java build artifacts
+*.class
+*.jar
+*.war
+*.ear
+
+# Environment & credentials
+*.env
+*.secret
+*.key
+*.pem
+
+# Allure reports
+allure-results/
