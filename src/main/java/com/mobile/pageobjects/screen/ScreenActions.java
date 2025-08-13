@@ -27,6 +27,19 @@ public class ScreenActions {
     PageFactory.initElements(new AppiumFieldDecorator(driver, Duration.ofSeconds(EXPLICIT_WAIT)), this);
   }
 
+  private String getPlatformName() {
+    Object platform = driver.getCapabilities().getCapability("platformName");
+    return platform != null ? platform.toString().toLowerCase() : "";
+  }
+
+  protected boolean isAndroid() {
+    return getPlatformName().contains("android");
+  }
+
+  protected boolean isIOS() {
+    return getPlatformName().contains("ios");
+  }
+
   /* ===== Action Methods with WebElement ===== */
   protected void click(WebElement element) {
     waitFor(element, WaitStrategy.CLICKABLE);
@@ -34,12 +47,18 @@ public class ScreenActions {
   }
 
   protected void enter(WebElement element, String value) {
-    waitFor(element, WaitStrategy.VISIBLE);
-    element.click();
-    JavascriptExecutor js = (JavascriptExecutor) driver;
-    Map<String, Object> args = new HashMap<>();
-    args.put("text", value);
-    js.executeScript("mobile: type", args);
+    if (isAndroid()) {
+      waitFor(element, WaitStrategy.VISIBLE);
+      element.click();
+      JavascriptExecutor js = (JavascriptExecutor) driver;
+      Map<String, Object> args = new HashMap<>();
+      args.put("text", value);
+      js.executeScript("mobile: type", args);
+    } else {
+      waitFor(element, WaitStrategy.VISIBLE);
+      element.click();
+      element.sendKeys(value);
+    }
 
   }
 

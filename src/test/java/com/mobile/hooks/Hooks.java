@@ -60,7 +60,8 @@ public class Hooks {
 
     try {
       DriverFactory.quitDriver();
-      driver = DriverFactory.getDriver("android");
+      String platform = System.getProperty("platform", "android");
+      driver = DriverFactory.getDriver(platform);
 
       if (isScreenRecordEnabled) {
         ((CanRecordScreen) driver).startRecordingScreen();
@@ -85,19 +86,49 @@ public class Hooks {
       // Stop recording if enabled
       if (isScreenRecordEnabled) {
         String base64Video = ((CanRecordScreen) driver).stopRecordingScreen();
-
         byte[] decodedVideo = Base64.getDecoder().decode(base64Video);
 
+        String platformName = driver.getCapabilities().getCapability("platformName").toString().toLowerCase();
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        String videoName = scenario.getName().replaceAll(" ", "_") + "_" + timestamp + ".mp4";
+        String scenarioName = scenario.getName().replaceAll(" ", "_");
 
-        File videoFile = new File("target/videos/" + videoName);
-        videoFile.getParentFile().mkdirs();
-        try (FileOutputStream fos = new FileOutputStream(videoFile)) {
-          fos.write(decodedVideo);
+        File videoDir = new File("target/videos/");
+        videoDir.mkdirs();
+
+        File finalVideoFile;
+
+        if (platformName.contains("ios")) {
+          // 1. Save as .mov first
+          File movFile = new File(videoDir, scenarioName + "_" + timestamp + ".mov");
+          try (FileOutputStream fos = new FileOutputStream(movFile)) {
+            fos.write(decodedVideo);
+          }
+
+          // 2. Convert to mp4
+          File mp4File = new File(videoDir, scenarioName + "_" + timestamp + ".mp4");
+          ProcessBuilder pb = new ProcessBuilder(
+              "ffmpeg", "-y", "-i", movFile.getAbsolutePath(),
+              "-vcodec", "h264", "-acodec", "aac",
+              mp4File.getAbsolutePath());
+          pb.redirectErrorStream(true);
+          pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+          pb.start().waitFor();
+
+          finalVideoFile = mp4File;
+
+        } else {
+          // Android → langsung save mp4
+          File mp4File = new File(videoDir, scenarioName + "_" + timestamp + ".mp4");
+          try (FileOutputStream fos = new FileOutputStream(mp4File)) {
+            fos.write(decodedVideo);
+          }
+          finalVideoFile = mp4File;
         }
 
-        Allure.addAttachment("Screen Recording", "video/mp4", new ByteArrayInputStream(decodedVideo), ".mp4");
+        // Attach final mp4 file to Allure
+        Allure.addAttachment("Screen Recording", "video/mp4",
+            new ByteArrayInputStream(java.nio.file.Files.readAllBytes(finalVideoFile.toPath())),
+            ".mp4");
       }
 
       // Capture screenshot if test failed

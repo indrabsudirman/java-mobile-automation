@@ -29,7 +29,7 @@ public class LoginPage extends ScreenActions {
   private WebElement txtFieldPassword;
 
   @AndroidFindBy(accessibility = "Toggle Password Visibility")
-  @iOSXCUITFindBy(accessibility = "Toggle Password Visibility")
+  @iOSXCUITFindBy(accessibility = "passwordVisibilityToggle")
   private WebElement btnTogglePasswordVisibility;
 
   @AndroidFindBy(accessibility = "login.button")
