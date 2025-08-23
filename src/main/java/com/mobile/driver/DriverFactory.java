@@ -2,7 +2,6 @@ package com.mobile.driver;
 
 import java.net.MalformedURLException;
 import java.net.URI;
-import java.net.URL;
 import java.time.Duration;
 
 import org.openqa.selenium.remote.DesiredCapabilities;
@@ -10,10 +9,8 @@ import org.openqa.selenium.remote.DesiredCapabilities;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.ios.IOSDriver;
-import io.appium.java_client.service.local.AppiumDriverLocalService;
 
 public class DriverFactory {
-  private static AppiumDriverLocalService service;
   private static ThreadLocal<AppiumDriver> driver = new ThreadLocal<>();
 
   public static AppiumDriver getDriver(String platform) throws MalformedURLException {
@@ -29,7 +26,7 @@ public class DriverFactory {
         caps.setCapability("appium:newCommandTimeout", 300);
         caps.setCapability("appium:ensureWebviewsHavePages", true);
         caps.setCapability("appium:nativeWebScreenshot", true);
-        caps.setCapability("appium:connectHardwareKeyboard", true);
+        caps.setCapability("appium:connectHardwareKeyboard", false);
 
         driver.set(new AndroidDriver(URI.create("http://127.0.0.1:4723").toURL(), caps));
         driver.get().manage().timeouts().implicitlyWait(Duration.ofSeconds(20));

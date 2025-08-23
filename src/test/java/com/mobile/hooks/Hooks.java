@@ -117,7 +117,7 @@ public class Hooks {
           finalVideoFile = mp4File;
 
         } else {
-          // Android → langsung save mp4
+          // Android → directly save mp4
           File mp4File = new File(videoDir, scenarioName + "_" + timestamp + ".mp4");
           try (FileOutputStream fos = new FileOutputStream(mp4File)) {
             fos.write(decodedVideo);

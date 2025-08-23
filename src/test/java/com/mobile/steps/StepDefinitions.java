@@ -11,6 +11,7 @@ import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.qameta.allure.Allure;
 
 import com.mobile.utils.TestDataLoader;
 
@@ -32,6 +33,10 @@ public class StepDefinitions {
 
   @When("User fills valid credentials")
   public void user_fills_valid_credentials() {
+    Allure.link("Slack Owner", "https://slack.com/");
+    Allure.link("Docs", "https://dev.example.com/docs");
+    Allure.issue("AUTH-123", "https://example.com/issues/AUTH-123");
+    Allure.tms("TMS-456", "https://example.com/tms/TMS-456");
     loginPage.setEmail(TestDataLoader.get("valid_username"));
     loginPage.setPassword(TestDataLoader.get("valid_password"));
     loginPage.tapOnLogin();
@@ -39,6 +44,10 @@ public class StepDefinitions {
 
   @When("User fills invalid credentials")
   public void user_fills_invalid_credentials() {
+    Allure.link("Slack Owner", "https://slack.com/");
+    Allure.link("Docs", "https://dev.example.com/docs");
+    Allure.issue("AUTH-123", "https://example.com/issues/AUTH-123");
+    Allure.tms("TMS-456", "https://example.com/tms/TMS-456");
     loginPage.setEmail(TestDataLoader.get("invalid_username"));
     loginPage.setPassword(TestDataLoader.get("invalid_password"));
     loginPage.tapOnLogin();
